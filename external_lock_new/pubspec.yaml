@@ -1,0 +1,47 @@
+name: external_lock
+description: デジタルデトックスアプリ - キーホルダーがロックを管理します
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Firebase
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
+  firebase_messaging: ^15.1.3
+  cloud_functions: ^5.1.3
+
+# State Management
+  flutter_riverpod: ^2.4.9
+
+  # Navigation
+  go_router: ^13.0.1
+
+  # Sharing
+  share_plus: ^7.2.2
+
+  # HTTP
+  http: ^1.2.0
+
+  # Utilities
+  crypto: ^3.0.3
+  uuid: ^4.2.2
+  intl: ^0.18.1
+
+  cupertino_icons: ^1.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/

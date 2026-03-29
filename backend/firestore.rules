@@ -1,0 +1,94 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================
+    // ユーザープロフィール
+    // ========================================
+    match /users/{userId} {
+      // 自分のプロフィールのみ読み書き可能
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ========================================
+    // セッション
+    // ========================================
+    match /sessions/{sessionId} {
+      // 認証済みユーザーは自分のセッションを読める
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+
+      // 新規セッション作成（自分のユーザーIDのみ）
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.durationMinutes is int
+        && request.resource.data.durationMinutes > 0
+        && request.resource.data.shareToken is string
+        && request.resource.data.shareToken.size() > 0;
+
+      // セッション更新（自分のセッションのみ、特定フィールドのみ）
+      allow update: if request.auth != null
+        && resource.data.userId == request.auth.uid
+        && (
+          // キャンセル（pendingのみ）
+          (request.resource.data.status == 'cancelled' && resource.data.status == 'pending')
+          // 完了（Cloud Functionsからは別途許可）
+        );
+
+      // キーホルダー（未認証）はshareTokenで読み取れる
+      // shareTokenによる読み取りはCloud Functionsまたは制限付きで許可
+      allow read: if resource.data.shareToken == request.auth.token.shareToken
+        || (request.auth == null && false); // 未認証は直接読み取り不可
+    }
+
+    // ========================================
+    // キーホルダーページ用（シェアトークンで読み取り）
+    // セッション情報の読み取り専用（キーホルダー用）
+    // ========================================
+    // NOTE: キーホルダーは未認証でセッション情報を読む必要があるため、
+    // shareTokenが一致する場合のみ読み取りを許可する特別ルール
+    // 実際にはCloud Functionsで処理することを推奨
+    match /sessions/{sessionId} {
+      allow read: if request.query.limit <= 1
+        && request.auth == null
+        // セキュリティ上、未認証での読み取りはCloud Functions経由を推奨
+        // この直接アクセスはデモ用途のみ
+        ; // 本番環境では削除してCloud Functionsに移行
+    }
+
+    // ========================================
+    // パスコードキー（セキュリティ最重要）
+    // ========================================
+    match /keys/{sessionId} {
+      // ユーザーはkeysコレクションを一切読めない
+      // 読み取りはCloud Functions経由のみ
+      allow read: if false;
+
+      // キーホルダーはパスコードを設定できる（一度のみ、既存ドキュメントがない場合）
+      // NOTE: 本番環境ではCloud Functionsで検証することを強く推奨
+      allow create: if !exists(/databases/$(database)/documents/keys/$(sessionId))
+        && request.resource.data.passcode is string
+        && request.resource.data.passcode.size() == 64  // SHA-256ハッシュの長さ
+        && request.resource.data.sessionId == sessionId;
+
+      // 更新・削除は禁止
+      allow update, delete: if false;
+    }
+
+    // ========================================
+    // 通知トリガー（Cloud Functions用）
+    // ========================================
+    match /notifications/{notifId} {
+      allow create: if request.auth != null;
+      allow read, update, delete: if false;
+    }
+
+    // ========================================
+    // デフォルト: 全て拒否
+    // ========================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

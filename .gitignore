@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Flutter/Dart
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/*.g.dart
+**/*.freezed.dart
+**/pubspec.lock
+
+# Node.js
+**/node_modules/
+**/lib/*.js
+**/lib/*.js.map
+
+# Firebase
+**/.firebase/
+**/firebase-debug.log
+**/firestore-debug.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Secrets
+**/*.env
+**/google-services.json
+**/GoogleService-Info.plist

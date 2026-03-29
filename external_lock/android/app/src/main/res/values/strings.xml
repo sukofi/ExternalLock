@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ExternalLock</string>
+    <string name="accessibility_service_description">ExternalLockがデジタルデトックス中にアプリの使用を制限するために必要です。フォアグラウンドで起動しているアプリを監視し、ロック中はアプリの使用をブロックします。</string>
+    <string name="overlay_lock_title">ロック中</string>
+    <string name="overlay_lock_message">デジタルデトックス実行中です。キーホルダーのパスコードが必要です。</string>
+    <string name="notification_channel_name">ExternalLock</string>
+    <string name="notification_channel_description">ExternalLockのロック状態通知</string>
+</resources>

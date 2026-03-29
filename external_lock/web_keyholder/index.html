@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExternalLock - キーホルダー</title>
+  <style>
+    :root {
+      --bg: #0d0d1a;
+      --surface: #1a1a2e;
+      --surface2: #16213e;
+      --primary: #3949ab;
+      --primary-light: #5c6bc0;
+      --primary-glow: rgba(57, 73, 171, 0.4);
+      --text: #ffffff;
+      --text-muted: rgba(255,255,255,0.55);
+      --text-dim: rgba(255,255,255,0.3);
+      --border: rgba(255,255,255,0.1);
+      --error: #ef5350;
+      --success: #43a047;
+      --warning: #fb8c00;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #3949ab, #1a237e);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .logo-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .logo-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .info-box {
+      background: rgba(57, 73, 171, 0.12);
+      border: 1px solid rgba(57, 73, 171, 0.3);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-row:last-child { border-bottom: none; }
+
+    .info-label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .info-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      background: rgba(251, 140, 0, 0.15);
+      color: var(--warning);
+      border: 1px solid rgba(251, 140, 0, 0.3);
+    }
+
+    .status-active {
+      background: rgba(239, 83, 80, 0.15);
+      color: var(--error);
+      border: 1px solid rgba(239, 83, 80, 0.3);
+    }
+
+    .status-completed {
+      background: rgba(67, 160, 71, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(67, 160, 71, 0.3);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .label-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 16px;
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary-light);
+    }
+
+    input.error { border-color: var(--error); }
+
+    .passcode-input {
+      font-size: 28px;
+      letter-spacing: 8px;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      font-family: inherit;
+      margin-top: 12px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-light);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    .alert-error {
+      background: rgba(239, 83, 80, 0.1);
+      border: 1px solid rgba(239, 83, 80, 0.3);
+      color: var(--error);
+    }
+
+    .alert-success {
+      background: rgba(67, 160, 71, 0.1);
+      border: 1px solid rgba(67, 160, 71, 0.3);
+      color: var(--success);
+    }
+
+    .alert-warning {
+      background: rgba(251, 140, 0, 0.1);
+      border: 1px solid rgba(251, 140, 0, 0.3);
+      color: var(--warning);
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      padding: 40px 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: var(--primary-light);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none !important; }
+
+    #view-loading,
+    #view-error,
+    #view-already-set,
+    #view-completed,
+    #view-form,
+    #view-success { display: none; }
+
+    .strength-bar {
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.1);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.3s, background 0.3s;
+      width: 0%;
+    }
+
+    .strength-text {
+      font-size: 11px;
+      margin-top: 4px;
+      color: var(--text-dim);
+    }
+
+    .message-char-count {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🔒</div>
+    <div class="logo-text">
+      <h1>ExternalLock</h1>
+      <p>キーホルダーページ</p>
+    </div>
+  </div>
+
+  <!-- ローディング -->
+  <div id="view-loading">
+    <div class="loading">
+      <div class="spinner"></div>
+      <span>セッション情報を読み込み中...</span>
+    </div>
+  </div>
+
+  <!-- エラー -->
+  <div id="view-error">
+    <h2>⚠️ エラー</h2>
+    <div class="alert alert-error" style="margin-top: 12px;">
+      <span>⚠️</span>
+      <span id="error-message">セッションが見つかりませんでした。リンクが正しいか確認してください。</span>
+    </div>
+  </div>
+
+  <!-- すでに設定済み -->
+  <div id="view-already-set">
+    <h2>✅ 設定済み</h2>
+    <p class="subtitle">このセッションのパスコードはすでに設定されています。</p>
+    <div class="info-box" id="session-info-already"></div>
+    <div class="alert alert-warning">
+      <span>ℹ️</span>
+      <span>パスコードは一度しか設定できません。セキュリティ上の理由から変更できません。</span>
+    </div>
+  </div>
+
+  <!-- 完了済み -->
+  <div id="view-completed">
+    <h2>🏁 セッション終了</h2>
+    <p class="subtitle">このロックセッションはすでに完了または期限切れです。</p>
+  </div>
+
+  <!-- パスコード設定フォーム -->
+  <div id="view-form">
+    <h2>パスコードを設定</h2>
+    <p class="subtitle">
+      あなたはキーホルダーです。以下のロックセッションのパスコードを設定してください。<br>
+      <strong>設定したパスコードはユーザーには見えません。</strong>
+    </p>
+
+    <!-- セッション情報 -->
+    <div class="info-box" id="session-info-form"></div>
+
+    <div class="divider"></div>
+
+    <!-- パスコード入力 -->
+    <div style="margin-bottom: 20px;">
+      <label>
+        パスコード <span class="label-sub">4〜6桁の数字</span>
+      </label>
+      <input
+        type="text"
+        id="passcode-input"
+        class="passcode-input"
+        placeholder="••••"
+        maxlength="6"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        autocomplete="off"
+      />
+      <div class="strength-bar">
+        <div class="strength-fill" id="strength-fill"></div>
+      </div>
+      <div class="strength-text" id="strength-text"></div>
+    </div>
+
+    <!-- 確認パスコード -->
+    <div style="margin-bottom: 20px;">
+      <label>
+        パスコード（確認）
+      </label>
+      <input
+        type="text"
+        id="passcode-confirm"
+        class="passcode-input"
+        placeholder="••••"
+        maxlength="6"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- メッセージ -->
+    <div style="margin-bottom: 20px;">
+      <label>
+        ユーザーへのメッセージ <span class="label-sub">任意</span>
+      </label>
+      <textarea
+        id="keyholder-message"
+        placeholder="例: 頑張ってね！時間になったら連絡するね。"
+        maxlength="300"
+      ></textarea>
+      <div class="message-char-count"><span id="char-count">0</span>/300</div>
+    </div>
+
+    <div id="form-error" class="alert alert-error hidden">
+      <span>⚠️</span>
+      <span id="form-error-text"></span>
+    </div>
+
+    <button id="submit-btn" class="btn btn-primary" onclick="submitPasscode()">
+      🔐 パスコードを設定する
+    </button>
+
+    <div class="alert alert-warning" style="margin-top: 16px;">
+      <span>⚠️</span>
+      <span>パスコードは設定後に変更できません。慎重に設定してください。</span>
+    </div>
+  </div>
+
+  <!-- 設定成功 -->
+  <div id="view-success">
+    <div style="text-align: center; padding: 20px 0;">
+      <div style="font-size: 64px; margin-bottom: 16px;">🔐</div>
+      <h2>パスコードを設定しました！</h2>
+      <p class="subtitle" style="margin-top: 8px;">
+        ロックが開始されます。ユーザーはパスコードを知らないため、あなたが教えるまでロックが解除できません。
+      </p>
+    </div>
+
+    <div class="info-box" id="session-info-success"></div>
+
+    <div class="alert alert-success" style="margin-top: 16px;">
+      <span>✅</span>
+      <span>ユーザーのデジタルデトックスをサポートしてくれてありがとうございます！</span>
+    </div>
+
+    <div style="margin-top: 16px; padding: 14px; background: rgba(255,255,255,0.04); border-radius: 10px; font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+      <strong style="color: var(--text);">キーホルダーとして覚えておくこと:</strong><br>
+      ・設定したパスコードを安全な場所に記録しておきましょう<br>
+      ・ユーザーがロック解除を求めてきたら、パスコードを教えてあげてください<br>
+      ・緊急の場合は、すみやかに対応しましょう
+    </div>
+  </div>
+</div>
+
+<footer>ExternalLock &copy; 2024 - デジタルデトックスをサポート</footer>
+
+<!-- Firebase JS SDK (CDN) -->
+<script type="module">
+  // TODO: 以下のFirebase設定を実際のプロジェクト設定に置き換えてください
+  // Firebaseコンソール > プロジェクト設定 > マイアプリ > Firebase SDK snippet (CDN) からコピー
+  const firebaseConfig = {
+    apiKey: "YOUR_WEB_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+    appId: "YOUR_WEB_APP_ID"
+  };
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    serverTimestamp,
+    query,
+    collection,
+    where,
+    getDocs
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  // Firebase初期化
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // グローバル変数
+  let currentSession = null;
+  let currentSessionId = null;
+
+  // URLからトークンを取得
+  const urlParams = new URLSearchParams(window.location.search);
+  const token = urlParams.get('token');
+
+  // DOM要素
+  const views = {
+    loading: document.getElementById('view-loading'),
+    error: document.getElementById('view-error'),
+    alreadySet: document.getElementById('view-already-set'),
+    completed: document.getElementById('view-completed'),
+    form: document.getElementById('view-form'),
+    success: document.getElementById('view-success'),
+  };
+
+  function showView(name) {
+    Object.values(views).forEach(v => v.style.display = 'none');
+    if (views[name]) views[name].style.display = 'block';
+  }
+
+  function showError(msg) {
+    document.getElementById('error-message').textContent = msg;
+    showView('error');
+  }
+
+  // SHA-256ハッシュ
+  async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // セッション情報HTML生成
+  function buildSessionInfoHTML(session) {
+    const durationLabel = formatDuration(session.durationMinutes);
+    const createdAt = session.createdAt?.toDate?.() || new Date(session.createdAt);
+    const expiresAt = session.expiresAt?.toDate?.() || new Date(session.expiresAt);
+
+    const statusMap = {
+      pending: ['status-pending', '⏳ 待機中'],
+      active: ['status-active', '🔒 ロック中'],
+      completed: ['status-completed', '✅ 完了'],
+    };
+    const [cls, label] = statusMap[session.status] || ['status-pending', session.status];
+
+    return `
+      <div class="info-row">
+        <span class="info-label">ステータス</span>
+        <span class="status-badge ${cls}">${label}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">ロック時間</span>
+        <span class="info-value">${durationLabel}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">解除予定</span>
+        <span class="info-value">${formatDateTime(expiresAt)}</span>
+      </div>
+      ${session.message ? `
+      <div class="info-row">
+        <span class="info-label">メッセージ</span>
+        <span class="info-value" style="max-width: 220px; text-align: right;">"${escapeHtml(session.message)}"</span>
+      </div>
+      ` : ''}
+    `;
+  }
+
+  function formatDuration(minutes) {
+    if (minutes < 60) return `${minutes}分`;
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return m === 0 ? `${h}時間` : `${h}時間${m}分`;
+  }
+
+  function formatDateTime(date) {
+    return `${date.getMonth()+1}/${date.getDate()} ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.appendChild(document.createTextNode(text));
+    return div.innerHTML;
+  }
+
+  // メイン処理
+  async function init() {
+    showView('loading');
+
+    if (!token) {
+      showError('URLにトークンが含まれていません。正しいリンクからアクセスしてください。');
+      return;
+    }
+
+    try {
+      // shareTokenでセッションを検索
+      const q = query(
+        collection(db, 'sessions'),
+        where('shareToken', '==', token)
+      );
+      const snapshot = await getDocs(q);
+
+      if (snapshot.empty) {
+        showError('セッションが見つかりませんでした。リンクが正しいか確認してください。');
+        return;
+      }
+
+      const sessionDoc = snapshot.docs[0];
+      currentSession = sessionDoc.data();
+      currentSessionId = sessionDoc.id;
+
+      // セッションステータス確認
+      if (currentSession.status === 'completed' || currentSession.status === 'cancelled') {
+        showView('completed');
+        return;
+      }
+
+      // 期限確認
+      const expiresAt = currentSession.expiresAt?.toDate?.() || new Date(currentSession.expiresAt);
+      if (new Date() > expiresAt) {
+        showView('completed');
+        return;
+      }
+
+      // すでにパスコードが設定済みか確認
+      const keyDoc = await getDoc(doc(db, 'keys', currentSessionId));
+      if (keyDoc.exists()) {
+        document.getElementById('session-info-already').innerHTML = buildSessionInfoHTML(currentSession);
+        showView('alreadySet');
+        return;
+      }
+
+      // フォームを表示
+      document.getElementById('session-info-form').innerHTML = buildSessionInfoHTML(currentSession);
+      showView('form');
+
+    } catch (err) {
+      console.error('初期化エラー:', err);
+      showError(`エラーが発生しました: ${err.message}`);
+    }
+  }
+
+  // パスコード入力のリアルタイムバリデーション
+  document.getElementById('passcode-input').addEventListener('input', function(e) {
+    // 数字のみ許可
+    this.value = this.value.replace(/[^0-9]/g, '');
+    updateStrengthIndicator(this.value);
+  });
+
+  document.getElementById('passcode-confirm').addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^0-9]/g, '');
+  });
+
+  document.getElementById('keyholder-message').addEventListener('input', function() {
+    document.getElementById('char-count').textContent = this.value.length;
+  });
+
+  function updateStrengthIndicator(passcode) {
+    const fill = document.getElementById('strength-fill');
+    const text = document.getElementById('strength-text');
+
+    if (passcode.length === 0) {
+      fill.style.width = '0%';
+      text.textContent = '';
+      return;
+    }
+
+    if (passcode.length < 4) {
+      fill.style.width = '25%';
+      fill.style.background = '#ef5350';
+      text.textContent = '短すぎます（4桁以上必要）';
+      text.style.color = '#ef5350';
+    } else if (passcode.length === 4) {
+      // 連続数字チェック
+      const isSequential = /^(0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|3210)/.test(passcode);
+      const isRepeating = /^(.)\1+$/.test(passcode);
+      if (isSequential || isRepeating) {
+        fill.style.width = '40%';
+        fill.style.background = '#fb8c00';
+        text.textContent = '予測しやすいパスコードです';
+        text.style.color = '#fb8c00';
+      } else {
+        fill.style.width = '60%';
+        fill.style.background = '#fdd835';
+        text.textContent = '普通の強度';
+        text.style.color = '#fdd835';
+      }
+    } else if (passcode.length >= 5) {
+      fill.style.width = '90%';
+      fill.style.background = '#43a047';
+      text.textContent = '強いパスコード';
+      text.style.color = '#43a047';
+    }
+  }
+
+  // パスコード送信
+  window.submitPasscode = async function() {
+    const passcode = document.getElementById('passcode-input').value;
+    const confirm = document.getElementById('passcode-confirm').value;
+    const message = document.getElementById('keyholder-message').value.trim();
+    const errorDiv = document.getElementById('form-error');
+    const errorText = document.getElementById('form-error-text');
+    const btn = document.getElementById('submit-btn');
+
+    // バリデーション
+    errorDiv.classList.add('hidden');
+
+    if (passcode.length < 4) {
+      errorText.textContent = 'パスコードは4桁以上で入力してください';
+      errorDiv.classList.remove('hidden');
+      document.getElementById('passcode-input').classList.add('error');
+      return;
+    }
+
+    if (passcode !== confirm) {
+      errorText.textContent = 'パスコードと確認用パスコードが一致しません';
+      errorDiv.classList.remove('hidden');
+      document.getElementById('passcode-confirm').classList.add('error');
+      return;
+    }
+
+    if (!/^\d+$/.test(passcode)) {
+      errorText.textContent = 'パスコードは数字のみ使用できます';
+      errorDiv.classList.remove('hidden');
+      return;
+    }
+
+    // 送信
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner" style="width:20px;height:20px;border-width:2px;"></div> 設定中...';
+
+    try {
+      // SHA-256でハッシュ化
+      const hashedPasscode = await sha256(passcode);
+
+      // keysコレクションに保存
+      // NOTE: Firestoreセキュリティルールで、このドキュメントへの
+      // 書き込みは認証なしで一度のみ許可する設定が必要です
+      await setDoc(doc(db, 'keys', currentSessionId), {
+        passcode: hashedPasscode,
+        keyholderMessage: message || null,
+        setAt: serverTimestamp(),
+        sessionId: currentSessionId,
+      });
+
+      // セッションステータスをアクティブに更新
+      const { updateDoc } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+      await updateDoc(doc(db, 'sessions', currentSessionId), {
+        status: 'active',
+        keyholderMessage: message || null,
+        activatedAt: serverTimestamp(),
+      });
+
+      // 成功画面へ
+      document.getElementById('session-info-success').innerHTML = buildSessionInfoHTML({
+        ...currentSession,
+        status: 'active'
+      });
+      showView('success');
+
+    } catch (err) {
+      console.error('パスコード設定エラー:', err);
+      errorText.textContent = `エラーが発生しました: ${err.message}`;
+      errorDiv.classList.remove('hidden');
+      btn.disabled = false;
+      btn.innerHTML = '🔐 パスコードを設定する';
+    }
+  };
+
+  // 初期化実行
+  init();
+</script>
+
+</body>
+</html>

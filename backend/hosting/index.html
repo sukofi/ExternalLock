@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExternalLock - キーホルダー</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0D0D1A;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #1A1A2E;
+      border-radius: 20px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 420px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .logo { text-align: center; margin-bottom: 24px; }
+    .logo .icon { font-size: 48px; }
+    .logo h1 { font-size: 22px; font-weight: 700; margin-top: 8px; color: #7986CB; }
+    .logo p { font-size: 13px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+    .session-info {
+      background: rgba(57,73,171,0.15);
+      border: 1px solid rgba(92,107,192,0.3);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    .session-info .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .session-info .row:last-child { margin-bottom: 0; }
+    .session-info .label { color: rgba(255,255,255,0.5); }
+    .session-info .value { color: #fff; font-weight: 600; }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge.pending { background: rgba(255,152,0,0.2); color: #FFA726; }
+    .badge.active  { background: rgba(244,67,54,0.2);  color: #EF5350; }
+    .badge.done    { background: rgba(76,175,80,0.2);  color: #66BB6A; }
+
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: rgba(255,255,255,0.8); }
+    .hint { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: -4px; margin-bottom: 12px; }
+
+    input[type="text"], input[type="password"], textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: #5C6BC0; }
+    textarea { resize: none; height: 80px; font-size: 13px; }
+
+    .passcode-wrap {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+      align-items: stretch;
+    }
+    .passcode-wrap input {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      letter-spacing: 4px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .toggle-vis {
+      flex-shrink: 0;
+      width: 48px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 0;
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .strength-bar { display: flex; gap: 4px; margin-top: 8px; margin-bottom: 16px; }
+    .strength-bar span {
+      flex: 1; height: 4px; border-radius: 2px;
+      background: rgba(255,255,255,0.1);
+      transition: background 0.3s;
+    }
+    .strength-bar.s1 span:nth-child(1) { background: #EF5350; }
+    .strength-bar.s2 span:nth-child(-n+2) { background: #FFA726; }
+    .strength-bar.s3 span:nth-child(-n+3) { background: #FFEE58; }
+    .strength-bar.s4 span { background: #66BB6A; }
+
+    .sep { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 20px 0; }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: #3949AB; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #4355c9; }
+
+    .msg {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+    .msg.error   { background: rgba(244,67,54,0.15); color: #EF9A9A; border: 1px solid rgba(244,67,54,0.3); }
+    .msg.success { background: rgba(76,175,80,0.15);  color: #A5D6A7; border: 1px solid rgba(76,175,80,0.3); }
+    .msg.info    { background: rgba(57,73,171,0.15);  color: #9FA8DA; border: 1px solid rgba(92,107,192,0.3); }
+
+    .loading { text-align: center; padding: 40px 0; color: rgba(255,255,255,0.4); }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: #5C6BC0;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .success-view { text-align: center; padding: 20px 0 16px; }
+    .success-view .big-icon { font-size: 64px; }
+    .success-view h2 { font-size: 20px; font-weight: 700; margin: 12px 0 8px; }
+    .success-view p  { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+    .passcode-memo {
+      background: rgba(255,152,0,0.08);
+      border: 1px solid rgba(255,152,0,0.35);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .memo-label { font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 10px; }
+    .memo-code {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: 10px;
+      color: #FFA726;
+      margin: 8px 0 16px;
+      font-family: monospace;
+    }
+    .memo-actions { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+    .memo-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 13px;
+      padding: 8px 14px;
+      cursor: pointer;
+      width: auto;
+    }
+    .memo-btn:hover { background: rgba(255,255,255,0.14); }
+    .memo-note {
+      font-size: 12px;
+      color: rgba(255,152,0,0.8);
+      line-height: 1.6;
+      margin: 0;
+    }
+    @media print {
+      body { background: #fff; color: #000; }
+      .logo p, .session-info, .memo-label, .memo-note { color: #555 !important; }
+      .card { border: 1px solid #ccc; box-shadow: none; }
+      .passcode-memo { border: 2px solid orange; background: #fff8f0; }
+      .memo-code { color: #e65100; }
+      .memo-actions { display: none; }
+      .success-view p { color: #555; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="icon">🔑</div>
+    <h1>ExternalLock</h1>
+    <p>キーホルダー設定ページ</p>
+  </div>
+
+  <!-- ローディング -->
+  <div id="viewLoading" class="loading">
+    <div class="spinner"></div>
+    <p>セッション情報を読み込み中...</p>
+  </div>
+
+  <!-- エラー -->
+  <div id="viewError" style="display:none;">
+    <div class="msg error" style="display:block;" id="globalError">URLが無効です</div>
+  </div>
+
+  <!-- 設定フォーム -->
+  <div id="viewForm" style="display:none;">
+    <div class="session-info" id="sessionInfo"></div>
+
+    <label>パスコード（4〜6桁）</label>
+    <p class="hint">あなたが設定します。相手には教えないでください。</p>
+    <div class="passcode-wrap">
+      <input type="password" id="passcode" maxlength="6" inputmode="numeric"
+        placeholder="• • • • • •" oninput="onPasscodeInput()">
+      <button class="toggle-vis" type="button" onclick="toggleVis()" id="visBtn">👁</button>
+    </div>
+    <div class="strength-bar" id="strengthBar">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    <label>確認入力</label>
+    <input type="password" id="passcode2" maxlength="6" inputmode="numeric"
+      placeholder="もう一度入力" style="margin-bottom:16px;">
+
+    <hr class="sep">
+
+    <label>応援メッセージ（任意）</label>
+    <textarea id="message" placeholder="例: 頑張れ！18時まで絶対解除しないよ😊" maxlength="100"></textarea>
+
+    <button class="btn-primary" id="submitBtn" onclick="submit()" style="margin-top:20px;">
+      🔒 パスコードをセットする
+    </button>
+    <div class="msg" id="formMsg"></div>
+  </div>
+
+  <!-- 設定済み -->
+  <div id="viewDone" style="display:none;">
+    <div class="success-view">
+      <div class="big-icon">✅</div>
+      <h2>パスコードをセットしました</h2>
+      <p>相手のスマホはロック中です。<br>解除を頼まれたときだけパスコードを教えてください。</p>
+    </div>
+
+    <!-- パスコード保存エリア -->
+    <div class="passcode-memo">
+      <div class="memo-label">🔑 あなたが設定したパスコード</div>
+      <div class="memo-code" id="memoCode">——</div>
+      <div class="memo-actions">
+        <button class="memo-btn" onclick="copyPasscode()">📋 コピー</button>
+        <button class="memo-btn" onclick="savePdf()">💾 PDF保存</button>
+      </div>
+      <p class="memo-note">
+        ⚠️ このページを閉じるとパスコードは二度と確認できません。<br>
+        スクリーンショットを撮るか、メモに控えておいてください。
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase JS SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
+
+  // ⚠️ 以下の値を Firebase Console の「プロジェクトの設定 > 全般 > マイアプリ」から取得して置き換えてください
+  const firebaseConfig = {
+    apiKey:            "AIzaSyB-dwvA38ZjAXtJRyaw6o78K4Wip8rEbY8",
+    authDomain:        "external-lock-sukofi.firebaseapp.com",
+    projectId:         "external-lock-sukofi",
+    storageBucket:     "external-lock-sukofi.firebasestorage.app",
+    messagingSenderId: "833501727311",
+    appId:             "1:833501727311:web:14a9b049b7e0acb6c2f83a",
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const functions = getFunctions(app, "asia-northeast1");
+
+  // --- URL からトークン取得 ---
+  const params = new URLSearchParams(location.search);
+  const token = params.get("token");
+
+  const $ = (id) => document.getElementById(id);
+
+  function show(viewId) {
+    ["viewLoading", "viewError", "viewForm", "viewDone"].forEach(
+      (id) => ($(id).style.display = id === viewId ? "block" : "none")
+    );
+  }
+
+  if (!token) {
+    $("globalError").textContent = "URLが無効です。正しいリンクからアクセスしてください。";
+    show("viewError");
+  } else {
+    loadSession(token);
+  }
+
+  async function loadSession(shareToken) {
+    try {
+      // Cloud Functions の getSessionByToken を呼ぶ
+      const res = await fetch(
+        `https://asia-northeast1-${firebaseConfig.projectId}.cloudfunctions.net/getSessionByToken?token=${encodeURIComponent(shareToken)}`
+      );
+      if (!res.ok) throw new Error("セッションが見つかりません");
+      const session = await res.json();
+
+      if (session.hasKey) {
+        show("viewDone");
+        return;
+      }
+
+      if (session.status === "completed") {
+        $("globalError").textContent = "このセッションはすでに終了しています。";
+        show("viewError");
+        return;
+      }
+
+      // セッション情報を表示
+      const statusLabel = { pending: "キーホルダー待ち", active: "ロック中", completed: "完了" };
+      const statusClass  = { pending: "pending", active: "active", completed: "done" };
+      let lockInfo = "";
+      if (session.lockType === "schedule" && session.scheduleLabel) {
+        lockInfo = `<div class="row"><span class="label">スケジュール</span><span class="value">${session.scheduleLabel}</span></div>`;
+      } else if (session.lockType === "appLimit" && session.appLimits) {
+        const names = session.appLimits.map((a) => a.appName).join("、");
+        lockInfo = `<div class="row"><span class="label">制限アプリ</span><span class="value">${names}</span></div>`;
+      } else {
+        const h = Math.floor(session.durationMinutes / 60);
+        const m = session.durationMinutes % 60;
+        const dur = h > 0 ? `${h}時間${m > 0 ? m + "分" : ""}` : `${m}分`;
+        lockInfo = `<div class="row"><span class="label">ロック時間</span><span class="value">${dur}</span></div>`;
+      }
+
+      $("sessionInfo").innerHTML = `
+        <div class="row">
+          <span class="label">ステータス</span>
+          <span class="badge ${statusClass[session.status]}">${statusLabel[session.status] ?? session.status}</span>
+        </div>
+        ${lockInfo}
+      `;
+
+      // shareToken をフォームに保持
+      $("submitBtn").dataset.token = shareToken;
+      show("viewForm");
+    } catch (e) {
+      $("globalError").textContent = e.message || "読み込みに失敗しました";
+      show("viewError");
+    }
+  }
+
+  // --- パスコード強度 ---
+  window.onPasscodeInput = function () {
+    const len = $("passcode").value.length;
+    const bar = $("strengthBar");
+    bar.className = "strength-bar" + (len >= 4 ? " s" + Math.min(len - 2, 4) : "");
+  };
+
+  // --- 表示トグル ---
+  window.toggleVis = function () {
+    const input = $("passcode");
+    const input2 = $("passcode2");
+    const isHidden = input.type === "password";
+    input.type = input2.type = isHidden ? "text" : "password";
+    $("visBtn").textContent = isHidden ? "🙈" : "👁";
+  };
+
+  // --- 送信 ---
+  window.submit = async function () {
+    const pc1 = $("passcode").value.trim();
+    const pc2 = $("passcode2").value.trim();
+    const msg = $("message").value.trim();
+    const shareToken = $("submitBtn").dataset.token;
+    const msgEl = $("formMsg");
+
+    msgEl.className = "msg";
+    msgEl.style.display = "none";
+
+    if (!/^\d{4,6}$/.test(pc1)) {
+      showMsg("error", "4〜6桁の数字を入力してください");
+      return;
+    }
+    if (pc1 !== pc2) {
+      showMsg("error", "パスコードが一致しません");
+      return;
+    }
+
+    $("submitBtn").disabled = true;
+    $("submitBtn").textContent = "設定中...";
+
+    try {
+      // SHA-256 ハッシュ化
+      const encoder = new TextEncoder();
+      const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(pc1));
+      const hashedPasscode = Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+
+      const setPasscode = httpsCallable(functions, "setPasscodeByToken");
+      await setPasscode({ shareToken, hashedPasscode, message: msg || undefined });
+
+      // パスコードを完了画面に表示
+      document.getElementById("memoCode").textContent = pc1;
+      show("viewDone");
+    } catch (e) {
+      const code = e?.code?.replace("functions/", "") ?? "";
+      const messages = {
+        "already-exists": "すでにパスコードが設定されています",
+        "not-found": "セッションが見つかりません",
+        "failed-precondition": e.message,
+      };
+      showMsg("error", messages[code] ?? `エラー: ${e.message}`);
+      $("submitBtn").disabled = false;
+      $("submitBtn").textContent = "🔒 パスコードをセットする";
+    }
+  };
+
+  window.savePdf = function () {
+    window.print();
+  };
+
+  window.copyPasscode = function () {
+    const code = document.getElementById("memoCode").textContent;
+    navigator.clipboard.writeText(code).then(() => {
+      const btn = document.querySelector(".memo-btn");
+      btn.textContent = "✅ コピーしました";
+      setTimeout(() => { btn.textContent = "📋 コピー"; }, 2000);
+    });
+  };
+
+  function showMsg(type, text) {
+    const el = $("formMsg");
+    el.className = `msg ${type}`;
+    el.textContent = text;
+    el.style.display = "block";
+  }
+</script>
+</body>
+</html>
