@@ -29,6 +29,13 @@ class AppMonitorService : AccessibilityService() {
             "com.android.systemui", "android",
             "com.google.android.inputmethod.latin",
             "com.samsung.android.inputmethod",
+            // 電話機能は常にアクセス可能
+            "com.android.dialer", "com.android.phone",
+            "com.google.android.dialer",
+            "com.samsung.android.dialer", "com.samsung.android.incallui",
+            "com.sec.android.app.dialertab",
+            "com.miui.phone", "com.huawei.calls",
+            "com.oppo.dialer", "com.vivo.dialer",
         )
     }
 

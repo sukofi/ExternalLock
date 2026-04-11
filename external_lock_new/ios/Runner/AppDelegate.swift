@@ -53,6 +53,7 @@ import ManagedSettings
                 }
 
             case "enableLock":
+                // 全カテゴリをブロック（電話アプリはiOSシステム保護により常にアクセス可能）
                 store.shield.applicationCategories = .all()
                 store.shield.webDomainCategories = .all()
                 result(true)

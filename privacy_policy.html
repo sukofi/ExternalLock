@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プライバシーポリシー - ExternalLock</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+      background: #0d0d1a;
+      color: #e0e4f0;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(92,107,192,0.3);
+    }
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    header p {
+      color: #7986cb;
+      font-size: 14px;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin: 40px 0 12px;
+      padding-left: 12px;
+      border-left: 3px solid #5c6bc0;
+    }
+    p { margin-bottom: 12px; color: #c5cde8; }
+    ul {
+      margin: 8px 0 12px 20px;
+      color: #c5cde8;
+    }
+    ul li { margin-bottom: 6px; }
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 16px 0;
+    }
+    .updated {
+      font-size: 13px;
+      color: #7986cb;
+      text-align: right;
+      margin-top: 48px;
+    }
+    a { color: #7986cb; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>🔒 ExternalLock</h1>
+    <p>プライバシーポリシー / Privacy Policy</p>
+  </header>
+
+  <p>ExternalLock（以下「本アプリ」）をご利用いただきありがとうございます。本アプリの開発者（以下「開発者」）は、ユーザーのプライバシーを尊重し、個人情報の適切な取り扱いに努めます。本プライバシーポリシーは、本アプリが収集する情報とその利用目的について説明します。</p>
+
+  <h2>1. 収集する情報</h2>
+  <p>本アプリは、以下の情報を収集・利用します。</p>
+
+  <div class="card">
+    <ul>
+      <li><strong>Googleアカウント情報</strong>：ユーザー識別のため、Googleサインインによりユーザー名・メールアドレス・ユーザーIDを取得します。</li>
+      <li><strong>セッションデータ</strong>：ロック設定の内容（ロック種別・時間・制限アプリ・メッセージ）をFirebase Firestoreに保存します。</li>
+      <li><strong>アプリ使用状況</strong>：アプリ制限機能のため、端末のアプリ使用状況統計にアクセスします（Android）。この情報は端末外に送信されません。</li>
+      <li><strong>パスコード</strong>：キーホルダーが設定するパスコードはSHA-256でハッシュ化した上でサーバーに保存されます。平文のパスコードは一切保存されません。</li>
+    </ul>
+  </div>
+
+  <h2>2. 収集しない情報</h2>
+  <p>本アプリは以下の情報を収集しません。</p>
+  <ul>
+    <li>位置情報</li>
+    <li>連絡先・電話帳</li>
+    <li>カメラ・マイク</li>
+    <li>端末内の写真・ファイル</li>
+    <li>通話履歴・SMS</li>
+  </ul>
+
+  <h2>3. 権限の利用目的</h2>
+  <div class="card">
+    <ul>
+      <li><strong>他のアプリの上に表示（SYSTEM_ALERT_WINDOW）</strong>：ロック中に他のアプリが起動された際、ロック画面をオーバーレイ表示するために使用します。</li>
+      <li><strong>ユーザー補助（アクセシビリティサービス）</strong>：ロック中に制限対象アプリの起動を検知し、ホーム画面に戻すために使用します。通信内容・入力内容の取得は一切行いません。</li>
+      <li><strong>アプリ使用状況へのアクセス（PACKAGE_USAGE_STATS）</strong>：アプリ制限機能において使用中のアプリを識別するために使用します。</li>
+      <li><strong>フォアグラウンドサービス（FOREGROUND_SERVICE）</strong>：バックグラウンドでのロック監視を継続するために使用します。</li>
+      <li><strong>デバイス管理者（BIND_DEVICE_ADMIN）</strong>：ロック機能の補助として使用します（必須ではありません）。</li>
+    </ul>
+  </div>
+
+  <h2>4. 情報の共有・第三者提供</h2>
+  <p>開発者は、以下の場合を除き、ユーザーの情報を第三者に提供しません。</p>
+  <ul>
+    <li>ユーザー本人の同意がある場合</li>
+    <li>法令に基づき開示が必要な場合</li>
+  </ul>
+  <p>なお、本アプリはGoogle Firebase（Authentication・Firestore・Cloud Functions）を利用しています。Googleのプライバシーポリシーについては <a href="https://policies.google.com/privacy" target="_blank">こちら</a> をご参照ください。</p>
+
+  <h2>5. データの保管と削除</h2>
+  <p>セッションデータはFirebase Firestoreに保存されます。ユーザーはアカウントを削除することで、紐づくすべてのデータの削除を開発者に申請できます。削除依頼は下記お問い合わせ先までご連絡ください。</p>
+
+  <h2>6. 子どものプライバシー</h2>
+  <p>本アプリは13歳未満の子どもを対象としていません。13歳未満の方の個人情報を意図的に収集することはありません。</p>
+
+  <h2>7. セキュリティ</h2>
+  <p>開発者は、収集した情報の安全管理のために適切な技術的措置を講じています。ただし、インターネット上での完全なセキュリティを保証することはできません。</p>
+
+  <h2>8. プライバシーポリシーの変更</h2>
+  <p>本ポリシーは必要に応じて更新される場合があります。重要な変更がある場合は、アプリ内またはストアページにてお知らせします。継続してご利用いただいた場合、変更後のポリシーに同意したものとみなします。</p>
+
+  <h2>9. お問い合わせ</h2>
+  <p>本プライバシーポリシーに関するご質問・データ削除のご依頼は、以下までお問い合わせください。</p>
+  <div class="card">
+    <p><strong>開発者：</strong> ExternalLock 開発チーム<br>
+    <strong>Email：</strong> <a href="mailto:sukofi.dev@gmail.com">sukofi.dev@gmail.com</a></p>
+  </div>
+
+  <p class="updated">最終更新日：2026年3月29日</p>
+
+</div>
+</body>
+</html>

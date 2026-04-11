@@ -282,7 +282,7 @@ class _SetupLockScreenState extends ConsumerState<SetupLockScreen>
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        _buildInfoBanner('制限するアプリを選び、1日に使用できる時間を設定します。0分は完全ブロックです。'),
+        _buildInfoBanner('制限するアプリを選び、1日に使用できる時間を設定します。0分は完全ブロックです。制限は翌日0時まで継続されます。'),
         const SizedBox(height: 20),
         const Text('制限するアプリを選択', style: _sectionLabel),
         const SizedBox(height: 12),

@@ -32,10 +32,9 @@ class DefaultFirebaseOptions {
     storageBucket: 'external-lock-sukofi.firebasestorage.app',
   );
 
-  // iOS は後で flutterfire configure --platforms=ios で追加
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyB-dwvA38ZjAXtJRyaw6o78K4Wip8rEbY8',
-    appId: '1:833501727311:web:14a9b049b7e0acb6c2f83a',
+    apiKey: 'AIzaSyCrymPLU1H5_oRNJzBJBVKVKoiuQ7tN4E0',
+    appId: '1:833501727311:ios:7d2b173ccbe0c4a1c2f83a',
     messagingSenderId: '833501727311',
     projectId: 'external-lock-sukofi',
     storageBucket: 'external-lock-sukofi.firebasestorage.app',

@@ -53,6 +53,16 @@ class SessionService {
           : (24 * 60) - startMin + endMin;
     }
 
+    // アプリ制限は翌日0時まで
+    DateTime effectiveExpiresAt;
+    if (lockType == LockType.appLimit) {
+      final tomorrow = DateTime(now.year, now.month, now.day + 1, 0, 0, 0);
+      effectiveExpiresAt = tomorrow;
+      effectiveDuration = tomorrow.difference(now).inMinutes;
+    } else {
+      effectiveExpiresAt = now.add(Duration(minutes: effectiveDuration));
+    }
+
     final session = Session(
       id: sessionId,
       userId: userId,
@@ -60,7 +70,7 @@ class SessionService {
       lockType: lockType,
       durationMinutes: effectiveDuration,
       createdAt: now,
-      expiresAt: now.add(Duration(minutes: effectiveDuration)),
+      expiresAt: effectiveExpiresAt,
       scheduleStartHour: scheduleStartHour,
       scheduleStartMinute: scheduleStartMinute,
       scheduleEndHour: scheduleEndHour,
